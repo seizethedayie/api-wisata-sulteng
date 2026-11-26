@@ -279,6 +279,7 @@ async function daftarDestinasi(req, res, url, versi) {
 }
 
 
+
 async function detailDestinasi(req, res, id, versi) {
     const data = await bacaData();
     const item = data.find((d) => d.id === id);
@@ -638,6 +639,7 @@ async function tanganiGraphQL(req, res) {
 
 // ---------- router ----------
 
+
 async function router(req, res) {
   const url = new URL(req.url, 'http://localhost');
   const segmen = url.pathname.split('/').filter(Boolean);
@@ -655,14 +657,34 @@ async function router(req, res) {
     return tanganiGraphQL(req, res);
   }
 
-  // Alamat REST wajib diawali versi
-  const versi = segmen[0];
+  // Menentukan versi API dari URL atau header
+  let versi;
+  let alamat;
 
-  if (versi !== 'v1' && versi !== 'v2') {
-    return kirimError(res, 404, 'Alamat harus diawali /v1 atau /v2');
+  if (segmen[0] === 'v1' || segmen[0] === 'v2') {
+    // Versi ditentukan melalui URL
+    versi = segmen[0];
+    alamat = segmen.slice(1);
+  } else {
+    // Versi ditentukan melalui header
+    const versiHeader = req.headers['x-api-version'];
+
+    if (versiHeader !== '1' && versiHeader !== '2') {
+      return kirimError(
+        res,
+        400,
+        'Versi API harus ditentukan melalui awalan URL /v1 atau /v2, atau melalui header x-api-version dengan nilai 1 atau 2'
+      );
+    }
+
+    versi = `v${versiHeader}`;
+    alamat = segmen;
   }
 
-  const alamat = segmen.slice(1);
+  // Memastikan alamat REST memiliki endpoint
+  if (alamat.length === 0) {
+    return kirimError(res, 404, 'Endpoint tidak ditemukan');
+  }
 
   // Header Sunset hanya untuk v1
   if (versi === 'v1') {
@@ -683,7 +705,7 @@ async function router(req, res) {
     return kirimError(res, 404, 'Endpoint tidak ditemukan');
   }
 
-  // Endpoint koleksi: /v1/destinations dan /v2/destinations
+  // Endpoint koleksi destinations
   if (alamat.length === 1) {
     if (req.method === 'GET') {
       return daftarDestinasi(req, res, url, versi);
@@ -702,7 +724,7 @@ async function router(req, res) {
     );
   }
 
-  // Endpoint item: /v1/destinations/:id dan /v2/destinations/:id
+  // Endpoint item destinations
   const id = Number(alamat[1]);
 
   if (!Number.isInteger(id) || id < 1) {
@@ -730,8 +752,6 @@ async function router(req, res) {
     `Method ${req.method} tidak didukung pada endpoint ini`
   );
 }
-
-
 
 // ---------- server ----------
 const server = http.createServer(async (req, res) => {
