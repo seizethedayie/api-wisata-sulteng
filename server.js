@@ -12,6 +12,7 @@ const KEY_FILE = path.join(__dirname, 'data', 'api-keys.json');
 const USER_FILE = path.join(__dirname, 'data', 'users.json');
 const TOKEN_SECRET = process.env.TOKEN_SECRET;
 const MASA_TOKEN = 3600;
+const V1_BERAKHIR = 'Wed, 30 Jun 2027 00:00:00 GMT';
 if (!TOKEN_SECRET) {
  console.error('TOKEN_SECRET belum diatur. Jalankan: node --env-file=.env server.js');
  process.exit(1);
@@ -641,9 +642,9 @@ async function router(req, res) {
  return kirimError(res, 404, 'Alamat harus diawali /v1 atau /v2');
  }
  const alamat = segmen.slice(1);
- if (versi === 'v2' && alamat[0] === 'regions' && alamat.length <= 2) {
- return tanganiRegions(req, res, alamat);
- }
+ if (versi === 'v1') {
+  res.setHeader('Sunset', V1_BERAKHIR);
+}
  if (alamat[0] !== 'destinations' || alamat.length > 2) {
  return kirimError(res, 404, 'Endpoint tidak ditemukan');
  }
