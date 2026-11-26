@@ -246,14 +246,26 @@ async function bentukMasuk(versi, input) {
 
 // ---------- handler destinasi ----------
 
+
 async function daftarDestinasi(req, res, url, versi) {
     let data = await bacaData();
 
     const kategori = url.searchParams.get('category');
+    const regionId = url.searchParams.get('regionId');
 
+    // Filter berdasarkan kategori (fitur sebelumnya)
     if (kategori) {
         data = data.filter(
             (item) => item.category === kategori
+        );
+    }
+
+    // Filter berdasarkan regionId khusus untuk v2
+    if (versi === 'v2' && regionId !== null) {
+        const idRegion = Number(regionId);
+
+        data = data.filter(
+            (item) => item.regionId === idRegion
         );
     }
 
