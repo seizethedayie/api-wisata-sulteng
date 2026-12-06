@@ -650,6 +650,20 @@ async function router(req, res) {
   const url = new URL(req.url, 'http://localhost');
   const segmen = url.pathname.split('/').filter(Boolean);
 
+  // Endpoint dokumentasi OpenAPI
+  if (req.method === 'GET' && url.pathname === '/openapi.yaml') {
+    const file = await fs.readFile(
+      path.join(__dirname, 'openapi.yaml'),
+      'utf8'
+    );
+
+    res.writeHead(200, {
+      'Content-Type': 'application/yaml; charset=utf-8'
+    });
+
+    return res.end(file);
+  }
+
   const aplikasi = await periksaApiKey(req);
   console.log(`aplikasi: ${aplikasi.client}`);
 
