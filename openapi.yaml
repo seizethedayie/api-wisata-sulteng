@@ -218,8 +218,42 @@ paths:
       responses:
         '200':
           description: Daftar destinasi dengan field region berisi nama daerah
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LegacyDestination'
         '401':
           $ref: '#/components/responses/TidakDikenali'
+
+  /v1/destinations/{id}:
+    get:
+      tags: [Destinations]
+      summary: Membaca satu destinasi (versi lama)
+      description: >
+        Endpoint versi lama yang menggunakan field region
+        berupa nama daerah. Gunakan /v2/destinations/{id}.
+      deprecated: true
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Nomor id destinasi
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Data destinasi versi lama
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LegacyDestination'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
 
 components:
   securitySchemes:
@@ -281,6 +315,22 @@ components:
           type: number
           format: double
           example: 119.87
+
+    LegacyDestination:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Danau Poso
+        category:
+          type: string
+          example: danau
+        region:
+          type: string
+          example: Poso
 
     LoginRequest:
       type: object
