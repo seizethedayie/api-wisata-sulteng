@@ -6,7 +6,7 @@ info:
   description: >
     API destinasi wisata Sulawesi Tengah.
     Seluruh request wajib menyertakan
-    API key. Menambah dan menghapus data
+    API key. Menambah, memperbarui, dan menghapus data
     memerlukan token dari endpoint /login.
     Disusun oleh Adelia Hafsani (F5512520054), Khalifah Azarine (F5512520062), Mulya Zazillah (F5512520068), Nurul Asma (F5512520078).
 
@@ -17,6 +17,7 @@ servers:
 tags:
   - name: Login
   - name: Destinations
+  - name: Regions
 
 security:
   - ApiKeyAuth: []
@@ -120,6 +121,32 @@ paths:
         '404':
           $ref: '#/components/responses/TidakDitemukan'
 
+    put:
+      tags: [Destinations]
+      summary: Memperbarui data destinasi
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DestinationInput'
+      responses:
+        '200':
+          description: Destinasi berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Destination'
+        '400':
+          $ref: '#/components/responses/TidakValid'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+
     delete:
       tags: [Destinations]
       summary: Menghapus destinasi (hanya admin)
@@ -135,6 +162,50 @@ paths:
           $ref: '#/components/responses/TidakBerhak'
         '404':
           $ref: '#/components/responses/TidakDitemukan'
+
+  /v2/regions:
+    get:
+      tags: [Regions]
+      summary: Membaca seluruh data region
+      responses:
+        '200':
+          description: Daftar seluruh region
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Region'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+
+  /v2/regions/{id}:
+    get:
+      tags: [Regions]
+      summary: Membaca satu data region berdasarkan ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Nomor id region
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Data region ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Region'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '404':
+          description: Region tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
   /v1/destinations:
     get:
@@ -192,6 +263,24 @@ components:
         regionId:
           type: integer
           example: 5
+
+    Region:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Palu
+        latitude:
+          type: number
+          format: double
+          example: -0.89
+        longitude:
+          type: number
+          format: double
+          example: 119.87
 
     LoginRequest:
       type: object
